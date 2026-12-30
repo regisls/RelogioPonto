@@ -56,91 +56,93 @@ namespace RelogioPonto
             // 
             // menu
             // 
-            this.menu.Font = new System.Drawing.Font("Microsoft Sans Serif", 11.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.menu.Font = new System.Drawing.Font("Lucida Sans", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.menu.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { this.sairToolStripMenuItem, this.toolStripMenuItem1, this.açõesToolStripMenuItem, this.pontoToolStripMenuItem });
             this.menu.Name = "menu";
-            this.menu.Size = new System.Drawing.Size(119, 76);
+            this.menu.Size = new System.Drawing.Size(153, 98);
             // 
             // sairToolStripMenuItem
             // 
             this.sairToolStripMenuItem.Name = "sairToolStripMenuItem";
-            this.sairToolStripMenuItem.Size = new System.Drawing.Size(118, 22);
+            this.sairToolStripMenuItem.Size = new System.Drawing.Size(152, 22);
             this.sairToolStripMenuItem.Text = "Sair";
             this.sairToolStripMenuItem.Click += new System.EventHandler(this.sairToolStripMenuItem_Click);
             // 
             // toolStripMenuItem1
             // 
             this.toolStripMenuItem1.Name = "toolStripMenuItem1";
-            this.toolStripMenuItem1.Size = new System.Drawing.Size(115, 6);
+            this.toolStripMenuItem1.Size = new System.Drawing.Size(149, 6);
             // 
             // açõesToolStripMenuItem
             // 
             this.açõesToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { this.geradorDeSenhasToolStripMenuItem, this.gerarGUIDToolStripMenuItem });
             this.açõesToolStripMenuItem.Name = "açõesToolStripMenuItem";
-            this.açõesToolStripMenuItem.Size = new System.Drawing.Size(118, 22);
+            this.açõesToolStripMenuItem.Size = new System.Drawing.Size(152, 22);
             this.açõesToolStripMenuItem.Text = "Ações";
             // 
             // geradorDeSenhasToolStripMenuItem
             // 
             this.geradorDeSenhasToolStripMenuItem.Image = ((System.Drawing.Image)(resources.GetObject("geradorDeSenhasToolStripMenuItem.Image")));
             this.geradorDeSenhasToolStripMenuItem.Name = "geradorDeSenhasToolStripMenuItem";
-            this.geradorDeSenhasToolStripMenuItem.Size = new System.Drawing.Size(166, 22);
+            this.geradorDeSenhasToolStripMenuItem.Size = new System.Drawing.Size(152, 22);
             this.geradorDeSenhasToolStripMenuItem.Text = "Gerar senha";
             this.geradorDeSenhasToolStripMenuItem.Click += new System.EventHandler(this.geradorDeSenhasToolStripMenuItem_Click);
             // 
             // gerarGUIDToolStripMenuItem
             // 
             this.gerarGUIDToolStripMenuItem.Name = "gerarGUIDToolStripMenuItem";
-            this.gerarGUIDToolStripMenuItem.Size = new System.Drawing.Size(166, 22);
+            this.gerarGUIDToolStripMenuItem.Size = new System.Drawing.Size(152, 22);
             this.gerarGUIDToolStripMenuItem.Text = "Gerar GUID\'s";
             this.gerarGUIDToolStripMenuItem.Click += new System.EventHandler(this.gerarGUIDToolStripMenuItem_Click);
             // 
             // pontoToolStripMenuItem
             // 
             this.pontoToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { this.visualisarTodosOsRegistrosToolStripMenuItem, this.abrirReistrosDeHojeToolStripMenuItem, this.analisarRegistrosToolStripMenuItem, this.toolStripMenuItem2, this.arquivarMesAnteriorToolStripMenuItem });
+            this.pontoToolStripMenuItem.Font = new System.Drawing.Font("Lucida Sans", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.pontoToolStripMenuItem.Name = "pontoToolStripMenuItem";
-            this.pontoToolStripMenuItem.Size = new System.Drawing.Size(118, 22);
+            this.pontoToolStripMenuItem.Size = new System.Drawing.Size(152, 22);
             this.pontoToolStripMenuItem.Text = "Ponto";
             // 
             // visualisarTodosOsRegistrosToolStripMenuItem
             // 
             this.visualisarTodosOsRegistrosToolStripMenuItem.Image = ((System.Drawing.Image)(resources.GetObject("visualisarTodosOsRegistrosToolStripMenuItem.Image")));
             this.visualisarTodosOsRegistrosToolStripMenuItem.Name = "visualisarTodosOsRegistrosToolStripMenuItem";
-            this.visualisarTodosOsRegistrosToolStripMenuItem.Size = new System.Drawing.Size(299, 22);
+            this.visualisarTodosOsRegistrosToolStripMenuItem.Size = new System.Drawing.Size(292, 22);
             this.visualisarTodosOsRegistrosToolStripMenuItem.Text = "Visualisar todos os registros";
             this.visualisarTodosOsRegistrosToolStripMenuItem.Click += new System.EventHandler(this.visualisarTodosOsRegistrosToolStripMenuItem_Click);
             // 
             // abrirReistrosDeHojeToolStripMenuItem
             // 
             this.abrirReistrosDeHojeToolStripMenuItem.Name = "abrirReistrosDeHojeToolStripMenuItem";
-            this.abrirReistrosDeHojeToolStripMenuItem.Size = new System.Drawing.Size(299, 22);
+            this.abrirReistrosDeHojeToolStripMenuItem.Size = new System.Drawing.Size(292, 22);
             this.abrirReistrosDeHojeToolStripMenuItem.Text = "Abrir registros de hoje";
             this.abrirReistrosDeHojeToolStripMenuItem.Click += new System.EventHandler(this.abrirReistrosDeHojeToolStripMenuItem_Click);
             // 
             // analisarRegistrosToolStripMenuItem
             // 
             this.analisarRegistrosToolStripMenuItem.Name = "analisarRegistrosToolStripMenuItem";
-            this.analisarRegistrosToolStripMenuItem.Size = new System.Drawing.Size(299, 22);
+            this.analisarRegistrosToolStripMenuItem.Size = new System.Drawing.Size(292, 22);
             this.analisarRegistrosToolStripMenuItem.Text = "Analisar registros";
             this.analisarRegistrosToolStripMenuItem.Click += new System.EventHandler(this.analisarRegistrosToolStripMenuItem_Click);
             // 
             // toolStripMenuItem2
             // 
             this.toolStripMenuItem2.Name = "toolStripMenuItem2";
-            this.toolStripMenuItem2.Size = new System.Drawing.Size(296, 6);
+            this.toolStripMenuItem2.Size = new System.Drawing.Size(289, 6);
             // 
             // arquivarMesAnteriorToolStripMenuItem
             // 
             this.arquivarMesAnteriorToolStripMenuItem.Name = "arquivarMesAnteriorToolStripMenuItem";
-            this.arquivarMesAnteriorToolStripMenuItem.Size = new System.Drawing.Size(299, 22);
+            this.arquivarMesAnteriorToolStripMenuItem.Size = new System.Drawing.Size(292, 22);
             this.arquivarMesAnteriorToolStripMenuItem.Text = "Arquivar registros do mes anterior";
             this.arquivarMesAnteriorToolStripMenuItem.Click += new System.EventHandler(this.arquivarMesAnteriorToolStripMenuItem_Click);
             // 
             // Form1
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(800, 450);
+            this.ClientSize = new System.Drawing.Size(1067, 554);
+            this.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.Name = "Form1";
             this.Text = "Form1";
             this.WindowState = System.Windows.Forms.FormWindowState.Minimized;

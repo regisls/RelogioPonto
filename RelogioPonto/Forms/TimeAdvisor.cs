@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
 using Ionic.Zip;
@@ -31,35 +32,25 @@ namespace RelogioPonto
                 return;
             }
 
-            string pastaTemp = null;
-            string pastaTrabalho;
+            // O script processa todos os arquivos da pasta que recebe, então ele roda
+            // em uma pasta temporária que contém somente o mês escolhido.
+            string pastaTemp = Path.Combine(Path.GetTempPath(), $"RelogioPonto_{ano}{mes:00}_{Guid.NewGuid():N}");
 
             try
             {
-                bool ehMesAtual = ano == DateTime.Now.Year && mes == DateTime.Now.Month;
+                Directory.CreateDirectory(pastaTemp);
 
-                if (ehMesAtual)
-                {
-                    pastaTrabalho = AppDir;
-                }
-                else
-                {
-                    pastaTemp = Path.Combine(Path.GetTempPath(), $"RelogioPonto_{ano}{mes:00}_{Guid.NewGuid():N}");
-                    Directory.CreateDirectory(pastaTemp);
-                    pastaTrabalho = pastaTemp;
-
-                    if (!ExtrairArquivosMes(ano, mes, pastaTemp))
-                        return;
-                }
+                if (!PrepararArquivosMes(ano, mes, pastaTemp))
+                    return;
 
                 Cursor = Cursors.WaitCursor;
                 btnAnalisar.Enabled = false;
 
-                ExecutarScript(pastaTrabalho);
+                ExecutarScript(pastaTemp);
 
-                rtbResultados.Clear();
+                LimparTabela();
                 rtbAlertas.Clear();
-                CarregarResultados(pastaTrabalho, ano, mes);
+                CarregarResultados(pastaTemp, ano, mes);
             }
             catch (Exception ex)
             {
@@ -70,22 +61,33 @@ namespace RelogioPonto
                 Cursor = Cursors.Default;
                 btnAnalisar.Enabled = true;
 
-                if (pastaTemp != null && Directory.Exists(pastaTemp))
+                if (Directory.Exists(pastaTemp))
                     Directory.Delete(pastaTemp, recursive: true);
             }
         }
 
-        private bool ExtrairArquivosMes(int ano, int mes, string destino)
+        private bool PrepararArquivosMes(int ano, int mes, string destino)
         {
+            bool ehMesAtual = ano == DateTime.Now.Year && mes == DateTime.Now.Month;
+
             // 1. Tentar Ponto-YYYY-MM.zip diretamente na pasta principal
             string zipMensal = Path.Combine(AppDir, $"Ponto-{ano}-{mes:00}.zip");
-            if (File.Exists(zipMensal))
+            if (!ehMesAtual && File.Exists(zipMensal))
             {
                 ExtrairZip(zipMensal, destino);
                 return true;
             }
 
-            // 2. Tentar dentro de Ponto-YYYY.zip (arquivo anual contendo zips mensais)
+            // 2. Tentar os .txt diários ainda não arquivados (mês atual ou anterior)
+            string[] arquivosDiarios = Directory.GetFiles(AppDir, $"Ponto-{ano}-{mes:00}-*.txt");
+            if (arquivosDiarios.Length > 0)
+            {
+                foreach (string arquivo in arquivosDiarios)
+                    File.Copy(arquivo, Path.Combine(destino, Path.GetFileName(arquivo)), true);
+                return true;
+            }
+
+            // 3. Tentar dentro de Ponto-YYYY.zip (arquivo anual contendo zips mensais)
             string zipAnual = Path.Combine(AppDir, $"Ponto-{ano}.zip");
             if (File.Exists(zipAnual))
             {
@@ -113,7 +115,7 @@ namespace RelogioPonto
 
             MessageBox.Show(
                 $"Nenhum arquivo de ponto encontrado para {mes:00}/{ano}.\n\n" +
-                $"Esperado: Ponto-{ano}-{mes:00}.zip ou Ponto-{ano}.zip",
+                $"Esperado: Ponto-{ano}-{mes:00}-DD.txt, Ponto-{ano}-{mes:00}.zip ou Ponto-{ano}.zip",
                 "Dados não encontrados", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return false;
         }
@@ -156,17 +158,73 @@ namespace RelogioPonto
 
             if (!File.Exists(resumoPath))
             {
-                rtbResultados.Text = "Nenhum resultado gerado para o período selecionado.";
+                MessageBox.Show("Nenhum resultado gerado para o período selecionado.",
+                    "Dados não encontrados", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
-            rtbResultados.Text = File.ReadAllText(resumoPath, Encoding.UTF8);
+            PreencherTabela(File.ReadAllLines(resumoPath, Encoding.UTF8));
             File.Delete(resumoPath);
 
             if (File.Exists(alertasPath))
             {
                 rtbAlertas.Text = File.ReadAllText(alertasPath, Encoding.UTF8);
                 File.Delete(alertasPath);
+            }
+        }
+
+        private void LimparTabela()
+        {
+            dgvResultados.Columns.Clear();
+            btnCopiar.Enabled = false;
+        }
+
+        // O resumo é separado por TAB e a primeira linha contém os títulos das colunas.
+        private void PreencherTabela(string[] linhas)
+        {
+            LimparTabela();
+            if (linhas.Length == 0)
+                return;
+
+            foreach (string titulo in linhas[0].Split('\t'))
+                dgvResultados.Columns.Add(titulo, titulo);
+
+            for (int i = 1; i < linhas.Length; i++)
+            {
+                if (!string.IsNullOrWhiteSpace(linhas[i]))
+                    dgvResultados.Rows.Add(linhas[i].Split('\t'));
+            }
+
+            dgvResultados.ClearSelection();
+            btnCopiar.Enabled = dgvResultados.Rows.Count > 0;
+        }
+
+        private void btnCopiar_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                Clipboard.SetDataObject(ObterTabelaParaCopia(), true);
+            }
+            catch (ExternalException)
+            {
+                MessageBox.Show("A área de transferência está em uso por outro programa. Tente novamente.",
+                    "Erro", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        // Tabela inteira com títulos; o Ctrl+C copia só as células selecionadas, sem títulos.
+        private DataObject ObterTabelaParaCopia()
+        {
+            var modoOriginal = dgvResultados.ClipboardCopyMode;
+            try
+            {
+                dgvResultados.ClipboardCopyMode = DataGridViewClipboardCopyMode.EnableAlwaysIncludeHeaderText;
+                dgvResultados.SelectAll();
+                return dgvResultados.GetClipboardContent();
+            }
+            finally
+            {
+                dgvResultados.ClipboardCopyMode = modoOriginal;
             }
         }
     }

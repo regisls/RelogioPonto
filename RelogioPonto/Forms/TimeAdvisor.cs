@@ -1,10 +1,10 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
-using Ionic.Zip;
 
 namespace RelogioPonto
 {
@@ -74,7 +74,7 @@ namespace RelogioPonto
             string zipMensal = Path.Combine(AppDir, $"Ponto-{ano}-{mes:00}.zip");
             if (!ehMesAtual && File.Exists(zipMensal))
             {
-                ExtrairZip(zipMensal, destino);
+                ZipFile.ExtractToDirectory(zipMensal, destino);
                 return true;
             }
 
@@ -93,9 +93,9 @@ namespace RelogioPonto
             {
                 string zipMensalNome = $"Ponto-{ano}-{mes:00}.zip";
 
-                using (var zip = ZipFile.Read(zipAnual))
+                using (var zip = ZipFile.OpenRead(zipAnual))
                 {
-                    var entrada = zip[zipMensalNome];
+                    var entrada = zip.GetEntry(zipMensalNome);
                     if (entrada == null)
                     {
                         MessageBox.Show(
@@ -103,12 +103,12 @@ namespace RelogioPonto
                             "Dados não encontrados", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         return false;
                     }
-                    entrada.Extract(destino, ExtractExistingFileAction.OverwriteSilently);
+                    entrada.ExtractToFile(Path.Combine(destino, zipMensalNome), true);
                 }
 
                 // Extrair os .txt do zip mensal recém-extraído
                 string zipMensalExtraido = Path.Combine(destino, zipMensalNome);
-                ExtrairZip(zipMensalExtraido, destino);
+                ZipFile.ExtractToDirectory(zipMensalExtraido, destino);
                 File.Delete(zipMensalExtraido);
                 return true;
             }
@@ -118,15 +118,6 @@ namespace RelogioPonto
                 $"Esperado: Ponto-{ano}-{mes:00}-DD.txt, Ponto-{ano}-{mes:00}.zip ou Ponto-{ano}.zip",
                 "Dados não encontrados", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return false;
-        }
-
-        private void ExtrairZip(string caminhoZip, string destino)
-        {
-            using (var zip = ZipFile.Read(caminhoZip))
-            {
-                foreach (var entrada in zip)
-                    entrada.Extract(destino, ExtractExistingFileAction.OverwriteSilently);
-            }
         }
 
         private void ExecutarScript(string pasta)

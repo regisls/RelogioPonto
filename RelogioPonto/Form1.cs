@@ -5,11 +5,11 @@ using System.Data;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using Ionic.Zip;
 using Microsoft.Win32;
 
 namespace RelogioPonto
@@ -128,11 +128,18 @@ namespace RelogioPonto
 
             string zipFile = Path.Combine(AppDir, $"Ponto-{ano}-{mesAnterior:00}.zip");
 
-            using (var zip = new ZipFile())
+            string zipTemporario = zipFile + ".tmp";
+
+            // Grava em um arquivo temporário para nunca deixar um zip incompleto no lugar do definitivo.
+            using (var stream = new FileStream(zipTemporario, FileMode.Create))
+            using (var zip = new ZipArchive(stream, ZipArchiveMode.Create))
             {
-                zip.AddFiles(files, false, "");
-                zip.Save(zipFile);
+                foreach (var file in files)
+                    zip.CreateEntryFromFile(file, Path.GetFileName(file));
             }
+
+            File.Delete(zipFile);
+            File.Move(zipTemporario, zipFile);
 
             foreach (var file in files)
                 File.Delete(file);
